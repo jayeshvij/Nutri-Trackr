@@ -14,3 +14,42 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Analyzes ingredient text or barcode data and returns a health score with detailed ingredient breakdown
+ * @summary Analyze food ingredients using AI
+ */
+export const AnalyzeIngredientsBody = zod.object({
+  ingredients: zod.string().describe("Raw ingredient text to analyze"),
+  barcode: zod.string().optional().describe("Optional product barcode"),
+  productName: zod.string().optional().describe("Optional product name"),
+  userAllergens: zod
+    .array(zod.string())
+    .optional()
+    .describe("List of user allergens to check against"),
+  dietType: zod
+    .string()
+    .optional()
+    .describe("User diet preference (e.g., vegan, keto, gluten-free)"),
+});
+
+export const analyzeIngredientsResponseHealthScoreMax = 10;
+
+export const AnalyzeIngredientsResponse = zod.object({
+  healthScore: zod
+    .number()
+    .min(1)
+    .max(analyzeIngredientsResponseHealthScoreMax),
+  productName: zod.string(),
+  ingredients: zod.array(
+    zod.object({
+      name: zod.string(),
+      impact: zod.enum(["Beneficial", "Harmful", "Neutral"]),
+      reason: zod.string(),
+    }),
+  ),
+  comment: zod.string(),
+  alternatives: zod.array(zod.string()),
+  allergenWarning: zod.boolean(),
+  matchedAllergens: zod.array(zod.string()),
+});

@@ -8,3 +8,49 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface AnalyzeRequest {
+  /** Raw ingredient text to analyze */
+  ingredients: string;
+  /** Optional product barcode */
+  barcode?: string;
+  /** Optional product name */
+  productName?: string;
+  /** List of user allergens to check against */
+  userAllergens?: string[];
+  /** User diet preference (e.g., vegan, keto, gluten-free) */
+  dietType?: string;
+}
+
+export type IngredientAnalysisImpact =
+  (typeof IngredientAnalysisImpact)[keyof typeof IngredientAnalysisImpact];
+
+export const IngredientAnalysisImpact = {
+  Beneficial: "Beneficial",
+  Harmful: "Harmful",
+  Neutral: "Neutral",
+} as const;
+
+export interface IngredientAnalysis {
+  name: string;
+  impact: IngredientAnalysisImpact;
+  reason: string;
+}
+
+export interface AnalyzeResult {
+  /**
+   * @minimum 1
+   * @maximum 10
+   */
+  healthScore: number;
+  productName: string;
+  ingredients: IngredientAnalysis[];
+  comment: string;
+  alternatives: string[];
+  allergenWarning: boolean;
+  matchedAllergens: string[];
+}
+
+export interface ErrorResponse {
+  error: string;
+}

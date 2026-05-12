@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: analyze
+    description: Ingredient analysis operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /analyze:
+    post:
+      operationId: analyzeIngredients
+      tags: [analyze]
+      summary: Analyze food ingredients using AI
+      description: Analyzes ingredient text or barcode data and returns a health score with detailed ingredient breakdown
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,79 @@ components:
           type: string
       required:
         - status
-
+    AnalyzeRequest:
+      type: object
+      properties:
+        ingredients:
+          type: string
+          description: Raw ingredient text to analyze
+        barcode:
+          type: string
+          description: Optional product barcode
+        productName:
+          type: string
+          description: Optional product name
+        userAllergens:
+          type: array
+          items:
+            type: string
+          description: List of user allergens to check against
+        dietType:
+          type: string
+          description: User diet preference (e.g., vegan, keto, gluten-free)
+      required:
+        - ingredients
+    IngredientAnalysis:
+      type: object
+      properties:
+        name:
+          type: string
+        impact:
+          type: string
+          enum: [Beneficial, Harmful, Neutral]
+        reason:
+          type: string
+      required:
+        - name
+        - impact
+        - reason
+    AnalyzeResult:
+      type: object
+      properties:
+        healthScore:
+          type: number
+          minimum: 1
+          maximum: 10
+        productName:
+          type: string
+        ingredients:
+          type: array
+          items:
+            $ref: "#/components/schemas/IngredientAnalysis"
+        comment:
+          type: string
+        alternatives:
+          type: array
+          items:
+            type: string
+        allergenWarning:
+          type: boolean
+        matchedAllergens:
+          type: array
+          items:
+            type: string
+      required:
+        - healthScore
+        - productName
+        - ingredients
+        - comment
+        - alternatives
+        - allergenWarning
+        - matchedAllergens
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

@@ -71,7 +71,7 @@ List ALL identifiable ingredients. Be thorough in the analysis.`;
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+      model: "gpt-4o-mini",
       max_completion_tokens: 2048,
       messages: [{ role: "user", content: prompt }],
     });
